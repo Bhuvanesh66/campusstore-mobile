@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
@@ -10,9 +11,12 @@ export default function HomeScreen() {
   // updates it through `setSearchQuery`.
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+  const router = useRouter();
 
+  // A3: navigation replaces the A2 alert. Every category opens the same dynamic
+  // screen, src/app/category/[id].tsx, with its own id as the route parameter.
   function handleCategoryPress(category: Category) {
-    Alert.alert(category.name, `You picked ${category.name}. Category pages are coming next.`);
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   }
 
   return (

@@ -1,28 +1,25 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Stack } from 'expo-router';
 
-// A1–A2: the app has two tabs (Home and Explore) and no other screens yet.
+// Keep the tabs underneath every stacked screen, even when a category is opened
+// directly from a link (for example /category/999). That way Back always has a
+// Home screen to return to.
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
+// Root navigator. The (tabs) group is the first screen in the stack; the category
+// detail screen is pushed on top of it, so the Back button returns to the tabs.
 export default function RootLayout() {
   return (
-    <NativeTabs
-      backgroundColor="#FFFFFF"
-      indicatorColor="#DCEFE6"
-      tintColor="#1F6F50"
-      labelStyle={{ selected: { color: '#1F6F50' } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: '#1F6F50' },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: { fontWeight: '700' },
+        contentStyle: { backgroundColor: '#F6F4EE' },
+      }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />
+    </Stack>
   );
 }

@@ -18,27 +18,41 @@ npm run typecheck     # tsc --noEmit
 npm run lint          # expo lint
 ```
 
-## Current milestone: Assignment 2 (interactive home + data-driven categories)
+## Current milestone: Assignment 3 (category navigation)
 
 | Screen | What it shows |
 | --- | --- |
-| Home (`src/app/index.tsx`) | Header and location row, a **controlled** search input with a Clear button and a "Searching for: ..." preview, and a 3-column category grid built from `categories.map(...)` |
-| Explore (`src/app/explore.tsx`) | Static store hours, location and "how browsing works" info |
+| Home (`src/app/(tabs)/index.tsx`) | Header, controlled search with Clear button and preview, and the category grid. Tapping a card **navigates** to that category |
+| Explore (`src/app/(tabs)/explore.tsx`) | Store info, plus a "Route checks" button that opens `/category/999` |
+| Category (`src/app/category/[id].tsx`) | One dynamic screen for every category: name, image, ID and a "Products coming next" placeholder. Shows **Category not found** for unknown IDs |
 
-Tapping a category card shows an `Alert` with that category's name. Navigation replaces this alert in Assignment 3.
+## Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs)  ── native tabs (src/app/(tabs)/_layout.tsx)
+│   ├── index    Home     ── tap category ──► router.push({ pathname: '/category/[id]', params: { id } })
+│   └── explore  Explore  ── "Open /category/999" ──► router.push(... id: '999')
+└── category/[id]  Category detail (header title = category?.name ?? 'Category')
+        ◄── Back (header arrow or "Back to Home" button)
+```
 
 ## Folder tree
 
 ```text
 src/
   app/
-    _layout.tsx     # native tabs: Home + Explore
-    index.tsx       # Home screen
-    explore.tsx     # Explore screen
+    _layout.tsx         # root Stack (tabs are the anchor screen)
+    (tabs)/
+      _layout.tsx       # native tabs: Home + Explore
+      index.tsx         # Home screen
+      explore.tsx       # Explore screen
+    category/
+      [id].tsx          # single dynamic category screen
   components/
-    CategoryCard.tsx  # reusable card: category + onPress callback
+    CategoryCard.tsx    # reusable card: category + onPress callback
   data/
-    categories.ts     # Category type + local categories array
+    categories.ts       # Category type + local categories array
 ```
 
 ## TypeScript model
@@ -50,9 +64,9 @@ export const categories: Category[] = [/* 5 campus categories */];
 
 ## Screenshots
 
-| Home with category grid | Search preview + Clear |
+| Category detail (`/category/snacks`) | Unknown ID (`/category/999`) |
 | --- | --- |
-| ![Home](docs/screenshots/a2-home.png) | ![Search](docs/screenshots/a2-search.png) |
+| ![Category](docs/screenshots/a3-category.png) | ![Not found](docs/screenshots/a3-not-found.png) |
 
 > Screenshots are Expo **web** previews at a phone-sized viewport. On Android/iOS the native tab bar sits at the bottom of the screen.
 
@@ -68,3 +82,10 @@ export const categories: Category[] = [/* 5 campus categories */];
 - The Clear button renders only when the input is non-empty. The "Searching for: ..." preview renders only when `searchQuery.trim()` is non-empty. No filtering yet.
 - Added `src/data/categories.ts` (the `Category` type and 5 campus categories) and the reusable `src/components/CategoryCard.tsx` (`category` prop + typed `onPress` callback, accessible `Pressable`, `Image`, name).
 - Home renders a 3-column `flexWrap` grid with `categories.map`, keyed by `category.id`. Tapping a card shows an `Alert` with its name.
+
+### Assignment 3: Category navigation (tag `assignment-3`)
+- Root `src/app/_layout.tsx` is now a `Stack`. The existing native tabs moved to `src/app/(tabs)/_layout.tsx`, and Home and Explore moved into `(tabs)/`.
+- Added a single dynamic route `src/app/category/[id].tsx`. It reads `useLocalSearchParams<{ id: string }>()`, looks the category up with `categories.find(...)`, and sets `<Stack.Screen options={{ title: category?.name ?? 'Category' }} />`.
+- Home's category tap now calls `router.push({ pathname: '/category/[id]', params: { id: category.id } })` instead of the A2 alert.
+- Unknown IDs (e.g. `/category/999`) show **Category not found** with a Back to Home button, without crashing.
+- `unstable_settings.anchor = '(tabs)'` keeps Home under any category screen, so Back works even when the screen is opened from a direct link.

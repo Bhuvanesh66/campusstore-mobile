@@ -1,7 +1,10 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ExploreScreen() {
+  const router = useRouter();
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -39,6 +42,21 @@ export default function ExploreScreen() {
           <Text style={styles.cardText}>1. Search or pick a category on Home.</Text>
           <Text style={styles.cardText}>2. Check prices and pack sizes.</Text>
           <Text style={styles.cardText}>3. Walk over and pick up what you need.</Text>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Route checks</Text>
+          <Text style={styles.cardText}>
+            Opens the category screen with an ID that does not exist, to show how the app
+            handles a broken link.
+          </Text>
+          <Pressable
+            onPress={() => router.push({ pathname: '/category/[id]', params: { id: '999' } })}
+            accessibilityRole="button"
+            accessibilityLabel="Open an unknown category"
+            style={({ pressed }) => [styles.checkButton, pressed && styles.checkButtonPressed]}>
+            <Text style={styles.checkButtonText}>Open /category/999</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -96,5 +114,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: '#1F2933',
+  },
+  checkButton: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: '#1F6F50',
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  checkButtonPressed: {
+    backgroundColor: '#DCEFE6',
+  },
+  checkButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1F6F50',
   },
 });
