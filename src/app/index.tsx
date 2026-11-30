@@ -1,7 +1,20 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
+
 export default function HomeScreen() {
+  // Controlled input: the TextInput always displays `searchQuery`, and every keystroke
+  // updates it through `setSearchQuery`.
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  function handleCategoryPress(category: Category) {
+    Alert.alert(category.name, `You picked ${category.name}. Category pages are coming next.`);
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScrollView
@@ -30,8 +43,30 @@ export default function HomeScreen() {
             placeholder="Search notebooks, snacks, bottles..."
             placeholderTextColor="#7A8590"
             accessibilityLabel="Search campus essentials"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            returnKeyType="search"
+            autoCorrect={false}
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              hitSlop={8}
+              style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}>
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </Pressable>
+          )}
         </View>
+
+        {trimmedQuery.length > 0 && (
+          <View style={styles.searchPreview}>
+            <Text style={styles.searchPreviewText}>
+              Searching for: <Text style={styles.searchPreviewQuery}>{trimmedQuery}</Text>
+            </Text>
+          </View>
+        )}
 
         <View style={styles.highlightRow}>
           <View style={styles.highlight}>
@@ -49,11 +84,22 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Shop by Category</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Shop by Category</Text>
+            <Text style={styles.sectionCount}>{categories.length} aisles</Text>
+          </View>
           <Text style={styles.sectionIntro}>
             Everything you need between lectures, labs and late-night study sessions:
             stationery, snacks, study gear, bottles and room essentials.
           </Text>
+        </View>
+
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <View key={category.id} style={styles.gridItem}>
+              <CategoryCard category={category} onPress={handleCategoryPress} />
+            </View>
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -139,6 +185,36 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     color: '#1F2933',
   },
+  clearButton: {
+    backgroundColor: '#EEF2EF',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginLeft: 8,
+  },
+  clearButtonPressed: {
+    opacity: 0.6,
+  },
+  clearButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1F6F50',
+  },
+  searchPreview: {
+    backgroundColor: '#FFF6E0',
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#F2B84B',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  searchPreviewText: {
+    fontSize: 15,
+    color: '#3B2A05',
+  },
+  searchPreviewQuery: {
+    fontWeight: '800',
+  },
   highlightRow: {
     flexDirection: 'row',
     gap: 10,
@@ -164,14 +240,35 @@ const styles = StyleSheet.create({
   section: {
     gap: 6,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+  },
   sectionTitle: {
     fontSize: 22,
     fontWeight: '800',
     color: '#1F2933',
   },
+  sectionCount: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1F6F50',
+  },
   sectionIntro: {
     fontSize: 15,
     lineHeight: 22,
     color: '#5B6670',
+  },
+  // Three-column grid: each item takes a third of the row and wraps onto the next line.
+  // The negative margin cancels the outer padding of the first and last column.
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -6,
+  },
+  gridItem: {
+    width: '33.333%',
+    padding: 6,
   },
 });
