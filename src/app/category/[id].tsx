@@ -1,8 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   // `id` comes from the URL, e.g. /category/snacks gives id = 'snacks'.
@@ -11,6 +13,17 @@ export default function CategoryScreen() {
 
   // find returns the single matching category, or undefined for an unknown id.
   const category = categories.find((item) => item.id === id);
+
+  // filter returns every product linked to this category (possibly none).
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  // ADD is a placeholder only: no cart state, counters or storage.
+  function handleAdd(product: Product) {
+    Alert.alert(
+      'Cart coming soon',
+      `${product.name} (${product.quantity}, ₹${product.price}) can't be added yet. The CampusStore cart is coming soon!`,
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
@@ -27,17 +40,29 @@ export default function CategoryScreen() {
             />
             <View style={styles.heroText}>
               <Text style={styles.heroTitle}>{category.name}</Text>
-              <Text style={styles.heroSubtitle}>Category ID: {category.id}</Text>
+              <Text style={styles.heroSubtitle}>
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} on
+                this shelf
+              </Text>
             </View>
           </View>
 
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderText}>
-              The {category.name} shelf is being stocked. Product cards for this category
-              arrive in the next update.
-            </Text>
-          </View>
+          {categoryProducts.length > 0 ? (
+            <View style={styles.grid}>
+              {categoryProducts.map((product) => (
+                <View key={product.id} style={styles.gridItem}>
+                  <ProductCard product={product} onAdd={handleAdd} />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.placeholderCard}>
+              <Text style={styles.placeholderTitle}>Shelf restocking</Text>
+              <Text style={styles.placeholderText}>
+                There are no {category.name} products right now. Check back soon.
+              </Text>
+            </View>
+          )}
         </ScrollView>
       ) : (
         <View style={styles.notFound}>
@@ -97,6 +122,16 @@ const styles = StyleSheet.create({
   heroSubtitle: {
     fontSize: 14,
     color: '#5B6670',
+  },
+  // Two-column product grid (ScrollView + map). Assignment 5 replaces this with FlatList.
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -6,
+  },
+  gridItem: {
+    width: '50%',
+    padding: 6,
   },
   placeholderCard: {
     backgroundColor: '#FFF6E0',

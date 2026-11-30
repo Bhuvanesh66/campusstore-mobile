@@ -18,13 +18,15 @@ npm run typecheck     # tsc --noEmit
 npm run lint          # expo lint
 ```
 
-## Current milestone: Assignment 3 (category navigation)
+## Current milestone: Assignment 4 (product data + reusable cards)
 
 | Screen | What it shows |
 | --- | --- |
 | Home (`src/app/(tabs)/index.tsx`) | Header, controlled search with Clear button and preview, and the category grid. Tapping a card **navigates** to that category |
 | Explore (`src/app/(tabs)/explore.tsx`) | Store info, plus a "Route checks" button that opens `/category/999` |
-| Category (`src/app/category/[id].tsx`) | One dynamic screen for every category: name, image, ID and a "Products coming next" placeholder. Shows **Category not found** for unknown IDs |
+| Category (`src/app/category/[id].tsx`) | One dynamic screen for every category. It shows the category header and a 2-column grid of **only that category's products** (`products.filter(...)` + `ScrollView` + `map`). Shows **Category not found** for unknown IDs |
+
+Each `ProductCard` shows an image, a name of at most 2 lines, the pack size, a `₹` price and an **ADD** button. ADD only shows a product-specific "Cart coming soon" alert. There is no cart state.
 
 ## Navigation flow
 
@@ -51,8 +53,10 @@ src/
       [id].tsx          # single dynamic category screen
   components/
     CategoryCard.tsx    # reusable card: category + onPress callback
+    ProductCard.tsx     # reusable card: product + onAdd callback
   data/
     categories.ts       # Category type + local categories array
+    products.ts         # Product type + local products array
 ```
 
 ## TypeScript model
@@ -60,13 +64,31 @@ src/
 ```ts
 export type Category = { id: string; name: string; image: string };
 export const categories: Category[] = [/* 5 campus categories */];
+
+export type Product = {
+  id: string;
+  categoryId: string; // must equal a Category.id
+  name: string;
+  price: number;      // rupees; the UI adds the ₹ symbol
+  quantity: string;   // pack size, e.g. "Pack of 5"
+  image: string;
+};
+export const products: Product[] = [/* 12 campus products */];
 ```
+
+| Category | Products |
+| --- | --- |
+| Stationery | Spiral Notebook, Gel Pen Set, Pastel Highlighter Set |
+| Snacks | Masala Peanuts, Granola Bars, Instant Noodles |
+| Study Gear | Scientific Calculator, Clip-on LED Study Lamp |
+| Bottles | Steel Water Bottle, Insulated Coffee Tumbler |
+| Room Essentials | Laundry Mesh Bags, Extension Board with USB |
 
 ## Screenshots
 
-| Category detail (`/category/snacks`) | Unknown ID (`/category/999`) |
+| Products in Stationery | Unknown ID (`/category/999`) |
 | --- | --- |
-| ![Category](docs/screenshots/a3-category.png) | ![Not found](docs/screenshots/a3-not-found.png) |
+| ![Products](docs/screenshots/a4-products.png) | ![Not found](docs/screenshots/a3-not-found.png) |
 
 > Screenshots are Expo **web** previews at a phone-sized viewport. On Android/iOS the native tab bar sits at the bottom of the screen.
 
@@ -89,3 +111,10 @@ export const categories: Category[] = [/* 5 campus categories */];
 - Home's category tap now calls `router.push({ pathname: '/category/[id]', params: { id: category.id } })` instead of the A2 alert.
 - Unknown IDs (e.g. `/category/999`) show **Category not found** with a Back to Home button, without crashing.
 - `unstable_settings.anchor = '(tabs)'` keeps Home under any category screen, so Back works even when the screen is opened from a direct link.
+
+### Assignment 4: Product data + reusable cards (tag `assignment-4`)
+- Added `src/data/products.ts`: the `Product` type and 12 campus products, with 2–3 in each of the 5 categories. Every `categoryId` matches a real `Category.id`.
+- Added the reusable `src/components/ProductCard.tsx` with props `product: Product` and `onAdd: (product: Product) => void`. It shows the image, a name with `numberOfLines={2}`, the pack size, a `₹` price and an ADD `Pressable`.
+- The category screen renders `products.filter((product) => product.categoryId === id)` as a 2-column grid with `ScrollView` + `map`, keyed by `product.id`.
+- ADD shows a product-specific "Cart coming soon" `Alert`. There is no cart state, counter or storage.
+- Unknown-category handling is unchanged.
