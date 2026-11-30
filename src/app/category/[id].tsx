@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
@@ -25,46 +25,11 @@ export default function CategoryScreen() {
     );
   }
 
-  return (
-    <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
-      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-
-      {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.hero}>
-            <Image
-              source={{ uri: category.image }}
-              style={styles.heroImage}
-              resizeMode="cover"
-              accessibilityLabel={`${category.name} category image`}
-            />
-            <View style={styles.heroText}>
-              <Text style={styles.heroTitle}>{category.name}</Text>
-              <Text style={styles.heroSubtitle}>
-                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} on
-                this shelf
-              </Text>
-            </View>
-          </View>
-
-          {categoryProducts.length > 0 ? (
-            <View style={styles.grid}>
-              {categoryProducts.map((product) => (
-                <View key={product.id} style={styles.gridItem}>
-                  <ProductCard product={product} onAdd={handleAdd} />
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.placeholderCard}>
-              <Text style={styles.placeholderTitle}>Shelf restocking</Text>
-              <Text style={styles.placeholderText}>
-                There are no {category.name} products right now. Check back soon.
-              </Text>
-            </View>
-          )}
-        </ScrollView>
-      ) : (
+  // Case 1: the id does not match any category, so show a "not found" view.
+  if (!category) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
+        <Stack.Screen options={{ title: 'Category' }} />
         <View style={styles.notFound}>
           <Text style={styles.notFoundIcon}>🧭</Text>
           <Text style={styles.notFoundTitle}>Category not found</Text>
@@ -80,7 +45,54 @@ export default function CategoryScreen() {
             <Text style={styles.homeButtonText}>Back to Home</Text>
           </Pressable>
         </View>
-      )}
+      </SafeAreaView>
+    );
+  }
+
+  // Case 2: a real category. FlatList shows its products, or the empty message if there are none.
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
+      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
+
+      <FlatList
+        data={categoryProducts}
+        renderItem={({ item }) => (
+          <View style={styles.cell}>
+            <ProductCard product={item} onAdd={handleAdd} />
+          </View>
+        )}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.hero}>
+            <Image
+              source={{ uri: category.image }}
+              style={styles.heroImage}
+              resizeMode="cover"
+              accessibilityLabel={`${category.name} category image`}
+            />
+            <View style={styles.heroText}>
+              <Text style={styles.heroTitle}>{category.name}</Text>
+              <Text style={styles.heroSubtitle}>
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} on
+                this shelf
+              </Text>
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyIcon}>📦</Text>
+            <Text style={styles.emptyTitle}>Shelf restocking</Text>
+            <Text style={styles.emptyText}>
+              {category.name} is a real CampusStore category, but it has no products yet.
+              New stock arrives soon, so check back later.
+            </Text>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -90,9 +102,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F6F4EE',
   },
-  content: {
+  listContent: {
     padding: 16,
-    gap: 16,
+  },
+  // Applied to each row of two cards.
+  row: {
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  cell: {
+    width: '48.5%',
   },
   hero: {
     flexDirection: 'row',
@@ -101,6 +120,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 12,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: '#E4E0D6',
   },
@@ -123,32 +143,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#5B6670',
   },
-  // Two-column product grid (ScrollView + map). Assignment 5 replaces this with FlatList.
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginHorizontal: -6,
-  },
-  gridItem: {
-    width: '50%',
-    padding: 6,
-  },
-  placeholderCard: {
+  emptyCard: {
+    alignItems: 'center',
     backgroundColor: '#FFF6E0',
-    borderRadius: 16,
-    padding: 16,
-    gap: 6,
-    borderLeftWidth: 4,
-    borderLeftColor: '#F2B84B',
+    borderRadius: 18,
+    paddingVertical: 32,
+    paddingHorizontal: 20,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#F2DDA4',
   },
-  placeholderTitle: {
-    fontSize: 17,
-    fontWeight: '700',
+  emptyIcon: {
+    fontSize: 40,
+  },
+  emptyTitle: {
+    fontSize: 19,
+    fontWeight: '800',
     color: '#3B2A05',
   },
-  placeholderText: {
+  emptyText: {
     fontSize: 15,
-    lineHeight: 21,
+    lineHeight: 22,
+    textAlign: 'center',
     color: '#3B2A05',
   },
   notFound: {

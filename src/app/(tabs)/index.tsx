@@ -94,7 +94,7 @@ export default function HomeScreen() {
           </View>
           <Text style={styles.sectionIntro}>
             Everything you need between lectures, labs and late-night study sessions:
-            stationery, snacks, study gear, bottles and room essentials.
+            stationery, snacks, study gear, bottles, room essentials and campus merch.
           </Text>
         </View>
 

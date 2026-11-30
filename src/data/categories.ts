@@ -32,4 +32,10 @@ export const categories: Category[] = [
     name: 'Room Essentials',
     image: 'https://placehold.co/300x300/7A4E9C/FFFFFF/png?text=Room%5CnEssentials',
   },
+  {
+    // A real category with no products yet: opening it shows the FlatList empty state.
+    id: 'campus-merch',
+    name: 'Campus Merch',
+    image: 'https://placehold.co/300x300/B23A48/FFFFFF/png?text=Campus%5CnMerch',
+  },
 ];
