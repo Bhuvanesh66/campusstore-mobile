@@ -8,3 +8,12 @@ export function addItem(items: CartItem[], product: Product): CartItem[] {
     item === existing ? { ...item, count: item.count + 1 } : item,
   );
 }
+
+export function decrementItem(items: CartItem[], productId: string): CartItem[] {
+  const existing = items.find((item) => item.product.id === productId);
+  if (!existing) return items;
+  if (existing.count === 1) return items.filter((item) => item !== existing);
+  return items.map((item) =>
+    item === existing ? { ...item, count: item.count - 1 } : item,
+  );
+}

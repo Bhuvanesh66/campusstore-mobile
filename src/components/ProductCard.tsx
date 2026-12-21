@@ -1,5 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import QuantitySelector from '@/components/QuantitySelector';
 import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types/product';
 
@@ -8,7 +9,8 @@ type ProductCardProps = {
 };
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const { addToCart } = useCart();
+  const { addToCart, decrementQuantity, getProductCount } = useCart();
+  const count = getProductCount(product.id);
   return (
     <View style={styles.card}>
       <Image
@@ -27,14 +29,19 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       <View style={styles.footer}>
         <Text style={styles.price}>₹{product.price}</Text>
-        <Pressable
-          onPress={() => addToCart(product)}
-          accessibilityRole="button"
-          accessibilityLabel={`Add ${product.name}`}
-          hitSlop={6}
-          style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}>
-          <Text style={styles.addButtonText}>ADD</Text>
-        </Pressable>
+        {count > 0 ? (
+          <QuantitySelector name={product.name} count={count}
+            onMinus={() => decrementQuantity(product.id)} onPlus={() => addToCart(product)} />
+        ) : (
+          <Pressable
+            onPress={() => addToCart(product)}
+            accessibilityRole="button"
+            accessibilityLabel={`Add ${product.name}`}
+            hitSlop={6}
+            style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}>
+            <Text style={styles.addButtonText}>ADD</Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -74,6 +81,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   price: {
     fontSize: 16,
@@ -86,7 +95,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#E7F2EC',
     borderRadius: 10,
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   addButtonPressed: {
     backgroundColor: '#C9E4D6',
