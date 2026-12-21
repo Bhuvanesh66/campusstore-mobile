@@ -19,4 +19,6 @@ Newman ran the Postman collection against the development project. All six reque
 
 The Expo web run at a mobile viewport showed six live categories and verified the search preview, Clear, Stationery and Snacks shelf switching, Back, the empty Campus Merch shelf and the unknown category route. While testing live edits, the reopened Stationery shelf showed the notebook price change from ₹60 to ₹61. The development database price was restored to ₹60.
 
-The [README](../README.md#screenshots-and-demo) links to the browser screenshots and demo. The dedicated manual Table Editor insertion and dashboard recording for the backend milestones remain pending.
+The manual Supabase Table Editor insertion created **Exam Supplies** with generated ID `10`. A category-to-products count query confirmed seven categories and 15 products, including zero products for Exam Supplies. The updated public API read returned seven categories. The guest write still returned HTTP 401 and left the notebook price at ₹60.
+
+The [evidence index](evidence/README.md) links to two images and a separate demo for every milestone.

@@ -31,6 +31,8 @@ See the [Week 3 milestone record](docs/WEEK3.md), [verification results](docs/We
 
 ## Screenshots and demo
 
+The [submission evidence index](docs/evidence/README.md) links to two images and a separate 30–60 second demo for each of Assignments 6–10.
+
 - Home: [live categories](docs/screenshots/a9-live-home.png) and [search preview](docs/screenshots/a9-search-preview.png)
 - Shelves: [three items in two columns](docs/screenshots/a10-odd-grid.png) and [empty Campus Merch shelf](docs/screenshots/a10-empty-shelf.png)
 - [Live catalogue demo](docs/demos/week3-live-catalogue.mp4)
