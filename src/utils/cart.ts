@@ -28,3 +28,7 @@ export function getCartTotals(items: CartItem[]) {
     sum + Math.round(product.price * 100) * count, 0);
   return { totalItems, totalAmount: totalPaise / 100 };
 }
+
+export function removeItem(items: CartItem[], productId: string): CartItem[] {
+  return items.filter((item) => item.product.id !== productId);
+}
