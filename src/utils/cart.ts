@@ -17,3 +17,14 @@ export function decrementItem(items: CartItem[], productId: string): CartItem[] 
     item === existing ? { ...item, count: item.count - 1 } : item,
   );
 }
+
+export function getLineAmount({ product, count }: CartItem) {
+  return Math.round(product.price * 100) * count / 100;
+}
+
+export function getCartTotals(items: CartItem[]) {
+  const totalItems = items.reduce((sum, item) => sum + item.count, 0);
+  const totalPaise = items.reduce((sum, { product, count }) =>
+    sum + Math.round(product.price * 100) * count, 0);
+  return { totalItems, totalAmount: totalPaise / 100 };
+}

@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import FloatingCartBar from '@/components/FloatingCartBar';
 import CatalogueState from '@/components/CatalogueState';
 import { normalizeCategory, type Category, type CategoryRow } from '@/types/category';
 import { getSupabase } from '../../../utils/supabase';
@@ -145,6 +146,7 @@ export default function HomeScreen() {
           ))}
         </View>}
       </ScrollView>
+      <FloatingCartBar />
     </SafeAreaView>
   );
 }

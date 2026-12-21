@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CatalogueState from '@/components/CatalogueState';
 import ProductCard from '@/components/ProductCard';
-import { useCart } from '@/context/CartContext';
+import FloatingCartBar from '@/components/FloatingCartBar';
 import { normalizeCategory, type Category, type CategoryRow } from '@/types/category';
 import { normalizeProduct, type Product, type ProductRow } from '@/types/product';
 import { isCategoryId, padGrid } from '@/utils/catalogue';
@@ -29,7 +29,6 @@ export default function CategoryScreen() {
 
 function CategoryCatalogue({ id }: { id: string }) {
   const router = useRouter();
-  const { cartItems } = useCart();
   const [attempt, setAttempt] = useState(0);
   const [catalogue, setCatalogue] = useState<Catalogue>({
     routeId: id, loading: true, category: null, products: [], error: null,
@@ -95,6 +94,7 @@ function CategoryCatalogue({ id }: { id: string }) {
             <Text style={styles.homeButtonText}>Back to Home</Text>
           </Pressable>
         </View>
+        <FloatingCartBar />
       </SafeAreaView>
     );
   }
@@ -102,9 +102,6 @@ function CategoryCatalogue({ id }: { id: string }) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: category.name }} />
-      <Text style={styles.cartCount} accessibilityLiveRegion="polite">
-        Cart units: {cartItems.reduce((total, item) => total + item.count, 0)}
-      </Text>
       <FlatList<Product | null>
         key={id}
         data={padGrid(categoryProducts)}
@@ -138,6 +135,7 @@ function CategoryCatalogue({ id }: { id: string }) {
           </View>
         }
       />
+      <FloatingCartBar />
     </SafeAreaView>
   );
 }
@@ -147,7 +145,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F6F4EE',
   },
-  cartCount: { paddingHorizontal: 16, paddingTop: 10, color: '#1F6F50', fontWeight: '700' },
   listContent: {
     padding: 16,
   },
