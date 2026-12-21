@@ -1,10 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CatalogueState from '@/components/CatalogueState';
 import ProductCard from '@/components/ProductCard';
+import { useCart } from '@/context/CartContext';
 import { normalizeCategory, type Category, type CategoryRow } from '@/types/category';
 import { normalizeProduct, type Product, type ProductRow } from '@/types/product';
 import { isCategoryId, padGrid } from '@/utils/catalogue';
@@ -28,6 +29,7 @@ export default function CategoryScreen() {
 
 function CategoryCatalogue({ id }: { id: string }) {
   const router = useRouter();
+  const { cartItems } = useCart();
   const [attempt, setAttempt] = useState(0);
   const [catalogue, setCatalogue] = useState<Catalogue>({
     routeId: id, loading: true, category: null, products: [], error: null,
@@ -76,15 +78,6 @@ function CategoryCatalogue({ id }: { id: string }) {
   const loading = isCategoryId(id) && (!current || catalogue.loading);
   const error = current ? catalogue.error : null;
 
-  function handleAdd(product: Product) {
-    const message = `${product.name} (${product.quantity}, ₹${product.price}) can't be added yet. The CampusStore cart is coming soon!`;
-    if (Platform.OS === 'web') {
-      globalThis.alert(message);
-      return;
-    }
-    Alert.alert('Cart coming soon', message);
-  }
-
   if (loading || error || !category) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
@@ -109,11 +102,14 @@ function CategoryCatalogue({ id }: { id: string }) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: category.name }} />
+      <Text style={styles.cartCount} accessibilityLiveRegion="polite">
+        Cart units: {cartItems.reduce((total, item) => total + item.count, 0)}
+      </Text>
       <FlatList<Product | null>
         key={id}
         data={padGrid(categoryProducts)}
         renderItem={({ item }) => item ? (
-          <View style={styles.cell}><ProductCard product={item} onAdd={handleAdd} /></View>
+          <View style={styles.cell}><ProductCard product={item} /></View>
         ) : <View style={styles.cell} accessible={false} importantForAccessibility="no-hide-descendants" />}
         keyExtractor={(item) => item ? item.id : 'layout-only-empty-cell'}
         numColumns={2}
@@ -151,6 +147,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F6F4EE',
   },
+  cartCount: { paddingHorizontal: 16, paddingTop: 10, color: '#1F6F50', fontWeight: '700' },
   listContent: {
     padding: 16,
   },
