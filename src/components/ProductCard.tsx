@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import QuantitySelector from '@/components/QuantitySelector';
 import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types/product';
+import { formatPrice } from '@/utils/currency';
 
 type ProductCardProps = {
   product: Product;
@@ -28,7 +29,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Text>
 
       <View style={styles.footer}>
-        <Text style={styles.price}>₹{product.price}</Text>
+        <Text style={styles.price}>{formatPrice(product.price)}</Text>
         {count > 0 ? (
           <QuantitySelector name={product.name} count={count}
             onMinus={() => decrementQuantity(product.id)} onPlus={() => addToCart(product)} />

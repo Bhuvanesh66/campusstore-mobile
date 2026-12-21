@@ -18,17 +18,21 @@ export function decrementItem(items: CartItem[], productId: string): CartItem[] 
   );
 }
 
-export function getLineAmount({ product, count }: CartItem) {
-  return Math.round(product.price * 100) * count / 100;
+function getLinePaise({ product, count }: CartItem) {
+  return Math.round(product.price * 100) * count;
+}
+
+export function getLineAmount(item: CartItem) {
+  return getLinePaise(item) / 100;
 }
 
 export function getCartTotals(items: CartItem[]) {
   const totalItems = items.reduce((sum, item) => sum + item.count, 0);
-  const totalPaise = items.reduce((sum, { product, count }) =>
-    sum + Math.round(product.price * 100) * count, 0);
+  const totalPaise = items.reduce((sum, item) => sum + getLinePaise(item), 0);
   return { totalItems, totalAmount: totalPaise / 100 };
 }
 
 export function removeItem(items: CartItem[], productId: string): CartItem[] {
+  if (!items.some((item) => item.product.id === productId)) return items;
   return items.filter((item) => item.product.id !== productId);
 }

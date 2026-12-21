@@ -1,6 +1,6 @@
 # CampusStore
 
-CampusStore is an Expo SDK 58 and React Native app for browsing campus supplies. Home loads categories from Supabase, and Expo Router opens a live shelf for each numeric category ID. The Home search preview and Clear button work locally. ADD shows a product-specific placeholder alert.
+CampusStore is an Expo SDK 58 and React Native app for browsing campus supplies. Home loads categories from Supabase, and Expo Router opens a live shelf for each numeric category ID. The Home search preview and Clear button work locally. ADD adds a product to the shared basket. Customers can adjust quantities in a shelf or in the cart.
 
 ## Run the app
 
@@ -37,9 +37,19 @@ The [submission evidence index](docs/evidence/README.md) links to two images and
 - Shelves: [three items in two columns](docs/screenshots/a10-odd-grid.png) and [empty Campus Merch shelf](docs/screenshots/a10-empty-shelf.png)
 - [Live catalogue demo](docs/demos/week3-live-catalogue.mp4)
 
+## Shared cart
+
+A single `CartProvider` above the root Stack stores `CartItem[]`. A row holds a normalized product and a selected count. Package quantity is product information such as `200 pages` or `500 ml`. Selected count represents how many packs the shopper put in the cart.
+
+Adding a product appends a row or increments the matching ID. Decreasing the last unit removes the row. Remove deletes one row, and Clear empties the basket after confirmation. Line amounts and totals are calculated from the cart rows using integer paise. The same provider drives the shelf controls, summary and Cart screen.
+
+The basket survives navigation and resets on a cold restart because it is held in React state. Browse requests still use the read-only Supabase catalogue.
+
+See the [Assignments 11–15 regression results, screenshots and demos](docs/cart-evidence/README.md).
+
 ## App checks
 
-- Open Stationery and Snacks in succession. Each shelf should show three matching products in equal-width columns. Press ADD, then use Back and switch tabs.
+- Open Stationery and Snacks in succession. Each shelf should show three matching products in equal-width columns. Add a product, then use Back and switch tabs. The cart summary should follow the selection.
 - Open Campus Merch for the valid empty shelf. Open `/category/999` from Explore for the missing category state.
 - Start without the two environment variables to see the setup message. With valid configuration, interrupt network access to test a request error and Retry.
 - Edit a category in the development database and remount Home. Edit a product and reopen its shelf. In both cases the app should show the database change.

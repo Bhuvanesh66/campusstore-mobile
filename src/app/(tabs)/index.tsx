@@ -146,7 +146,7 @@ export default function HomeScreen() {
           ))}
         </View>}
       </ScrollView>
-      <FloatingCartBar />
+      <FloatingCartBar aboveNativeTabs />
     </SafeAreaView>
   );
 }
