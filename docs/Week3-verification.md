@@ -14,3 +14,9 @@ The live HTTP verification used the publishable key in the `apikey` header. Cred
 | GET product 1 after PATCH | 200, price remained ₹60 |
 
 Import `database/CampusStore.postman_collection.json` and define the five collection variables locally. For this project, the sample category ID and product ID were both 1 and the product price was 60. Look up these values on a newly seeded project before running the no-op PATCH. The table above records direct HTTP verification. The collection makes the same checks reproducible in Postman.
+
+Newman ran the Postman collection against the development project. All six requests and all six assertions passed.
+
+The Expo web run at a mobile viewport showed six live categories and verified the search preview, Clear, Stationery and Snacks shelf switching, Back, the empty Campus Merch shelf and the unknown category route. While testing live edits, the reopened Stationery shelf showed the notebook price change from ₹60 to ₹61. The development database price was restored to ₹60.
+
+The [README](../README.md#screenshots-and-demo) links to the browser screenshots and demo. The dedicated manual Table Editor insertion and dashboard recording for the backend milestones remain pending.

@@ -1,13 +1,12 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CatalogueState from '@/components/CatalogueState';
 import ProductCard from '@/components/ProductCard';
 import { normalizeCategory, type Category, type CategoryRow } from '@/types/category';
-import { type Product } from '@/types/product';
-import { products as localProducts } from '@/data/products';
+import { normalizeProduct, type Product, type ProductRow } from '@/types/product';
 import { isCategoryId, padGrid } from '@/utils/catalogue';
 import { getSupabase } from '../../../utils/supabase';
 
@@ -45,19 +44,18 @@ function CategoryCatalogue({ id }: { id: string }) {
     async function loadCatalogue() {
       try {
         const supabase = getSupabase();
-        const categoryResult = await supabase.from('category').select('id, name, image').eq('id', id)
-            .abortSignal(controller.signal).maybeSingle<CategoryRow>();
+        const [categoryResult, productsResult] = await Promise.all([
+          supabase.from('category').select('id, name, image').eq('id', id)
+            .abortSignal(controller.signal).maybeSingle<CategoryRow>(),
+          supabase.from('products').select('id, name, image, category_id, quantity, price')
+            .eq('category_id', id).order('id').abortSignal(controller.signal).returns<ProductRow[]>(),
+        ]);
         if (categoryResult.error) throw categoryResult.error;
-        const category = categoryResult.data ? normalizeCategory(categoryResult.data) : null;
-        const localCategoryId = category?.name.toLowerCase().replaceAll(' ', '-');
-        const products = localProducts.filter((product) => product.categoryId === localCategoryId)
-          .map(({ id: productId, name, image, quantity, price }) => ({
-            id: productId, name, image, quantity, price, category_id: id,
-          }));
+        if (productsResult.error) throw productsResult.error;
         if (active) setCatalogue({
           routeId: id, loading: false, error: null,
-          category,
-          products,
+          category: categoryResult.data ? normalizeCategory(categoryResult.data) : null,
+          products: categoryResult.data ? (productsResult.data ?? []).map(normalizeProduct) : [],
         });
       } catch (cause) {
         if (active) setCatalogue({ ...empty, loading: false, error: controller.signal.aborted
@@ -79,8 +77,12 @@ function CategoryCatalogue({ id }: { id: string }) {
   const error = current ? catalogue.error : null;
 
   function handleAdd(product: Product) {
-    Alert.alert('Cart coming soon',
-      product.name + ' (' + product.quantity + ', ₹' + product.price + ") can't be added yet. The CampusStore cart is coming soon!");
+    const message = `${product.name} (${product.quantity}, ₹${product.price}) can't be added yet. The CampusStore cart is coming soon!`;
+    if (Platform.OS === 'web') {
+      globalThis.alert(message);
+      return;
+    }
+    Alert.alert('Cart coming soon', message);
   }
 
   if (loading || error || !category) {
@@ -94,7 +96,7 @@ function CategoryCatalogue({ id }: { id: string }) {
               setAttempt((value) => value + 1);
             }} />
             : <CatalogueState title="Category not found" message={'There is no CampusStore category with the ID "' + id + '". It may have been removed.'} />}
-          <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/index')}
+          <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/')}
             accessibilityRole="button" accessibilityLabel="Back to Home"
             style={({ pressed }) => [styles.homeButton, pressed && styles.homeButtonPressed]}>
             <Text style={styles.homeButtonText}>Back to Home</Text>
