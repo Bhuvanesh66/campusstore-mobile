@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
-import { categories, type Category } from '@/data/categories';
+import CatalogueState from '@/components/CatalogueState';
+import { normalizeCategory, type Category, type CategoryRow } from '@/types/category';
+import { getSupabase } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   // Controlled input: the TextInput always displays `searchQuery`, and every keystroke
@@ -12,6 +14,35 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
   const router = useRouter();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+
+    async function loadCategories() {
+      try {
+        const { data, error: requestError } = await getSupabase()
+          .from('category').select('id, name, image').order('name')
+          .abortSignal(controller.signal).returns<CategoryRow[]>();
+        if (requestError) throw requestError;
+        if (active) setCategories((data ?? []).map(normalizeCategory));
+      } catch (cause) {
+        if (active) setError(controller.signal.aborted
+          ? 'The catalogue request timed out. Check your connection and try again.'
+          : cause instanceof Error ? cause.message : 'Could not load categories. Check your connection and catalogue permissions.');
+      } finally {
+        clearTimeout(timeout);
+        if (active) setLoading(false);
+      }
+    }
+    void loadCategories();
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [attempt]);
 
   // A3: navigation replaces the A2 alert. Every category opens the same dynamic
   // screen, src/app/category/[id].tsx, with its own id as the route parameter.
@@ -90,7 +121,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Shop by Category</Text>
-            <Text style={styles.sectionCount}>{categories.length} aisles</Text>
+            {!loading && !error && <Text style={styles.sectionCount}>{categories.length} aisles</Text>}
           </View>
           <Text style={styles.sectionIntro}>
             Everything you need between lectures, labs and late-night study sessions:
@@ -98,13 +129,21 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        <View style={styles.grid}>
+        {loading ? (
+          <CatalogueState title="Loading categories" loading />
+        ) : error ? (
+          <CatalogueState title="Cannot load catalogue" message={error} onRetry={() => {
+            setLoading(true); setError(null); setCategories([]); setAttempt((value) => value + 1);
+          }} />
+        ) : categories.length === 0 ? (
+          <CatalogueState title="No categories yet" message="The campus shop has not published any aisles yet. Please check back soon." />
+        ) : <View style={styles.grid}>
           {categories.map((category) => (
             <View key={category.id} style={styles.gridItem}>
               <CategoryCard category={category} onPress={handleCategoryPress} />
             </View>
           ))}
-        </View>
+        </View>}
       </ScrollView>
     </SafeAreaView>
   );

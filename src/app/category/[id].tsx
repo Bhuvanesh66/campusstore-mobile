@@ -1,46 +1,101 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CatalogueState from '@/components/CatalogueState';
 import ProductCard from '@/components/ProductCard';
-import { categories } from '@/data/categories';
-import { products, type Product } from '@/data/products';
+import { normalizeCategory, type Category, type CategoryRow } from '@/types/category';
+import { type Product } from '@/types/product';
+import { products as localProducts } from '@/data/products';
+import { isCategoryId, padGrid } from '@/utils/catalogue';
+import { getSupabase } from '../../../utils/supabase';
+
+type Catalogue = {
+  routeId: string;
+  loading: boolean;
+  category: Category | null;
+  products: Product[];
+  error: string | null;
+};
 
 export default function CategoryScreen() {
-  // `id` comes from the URL, e.g. /category/snacks gives id = 'snacks'.
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id: routeId } = useLocalSearchParams<{ id: string | string[] }>();
+  const id = typeof routeId === 'string' ? routeId : '';
+  // A fresh component instance resets all request state on every ID change,
+  // including switching A -> B -> A before B's request has completed.
+  return <CategoryCatalogue key={id} id={id} />;
+}
+
+function CategoryCatalogue({ id }: { id: string }) {
   const router = useRouter();
+  const [attempt, setAttempt] = useState(0);
+  const [catalogue, setCatalogue] = useState<Catalogue>({
+    routeId: id, loading: true, category: null, products: [], error: null,
+  });
 
-  // find returns the single matching category, or undefined for an unknown id.
-  const category = categories.find((item) => item.id === id);
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const empty = { routeId: id, category: null, products: [], error: null };
+    if (!isCategoryId(id)) {
+      return () => { active = false; controller.abort(); };
+    }
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    async function loadCatalogue() {
+      try {
+        const supabase = getSupabase();
+        const categoryResult = await supabase.from('category').select('id, name, image').eq('id', id)
+            .abortSignal(controller.signal).maybeSingle<CategoryRow>();
+        if (categoryResult.error) throw categoryResult.error;
+        const category = categoryResult.data ? normalizeCategory(categoryResult.data) : null;
+        const localCategoryId = category?.name.toLowerCase().replaceAll(' ', '-');
+        const products = localProducts.filter((product) => product.categoryId === localCategoryId)
+          .map(({ id: productId, name, image, quantity, price }) => ({
+            id: productId, name, image, quantity, price, category_id: id,
+          }));
+        if (active) setCatalogue({
+          routeId: id, loading: false, error: null,
+          category,
+          products,
+        });
+      } catch (cause) {
+        if (active) setCatalogue({ ...empty, loading: false, error: controller.signal.aborted
+          ? 'The catalogue request timed out. Check your connection and try again.'
+          : cause instanceof Error ? cause.message : 'Could not load this shelf. Check your connection and catalogue permissions.' });
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    void loadCatalogue();
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [id, attempt]);
 
-  // filter returns every product linked to this category (possibly none).
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  // Hide the previous route immediately, including the render before effect cleanup.
+  const current = catalogue.routeId === id;
+  const category = current ? catalogue.category : null;
+  const categoryProducts = current ? catalogue.products : [];
+  const loading = isCategoryId(id) && (!current || catalogue.loading);
+  const error = current ? catalogue.error : null;
 
-  // ADD is a placeholder only: no cart state, counters or storage.
   function handleAdd(product: Product) {
-    Alert.alert(
-      'Cart coming soon',
-      `${product.name} (${product.quantity}, ₹${product.price}) can't be added yet. The CampusStore cart is coming soon!`,
-    );
+    Alert.alert('Cart coming soon',
+      product.name + ' (' + product.quantity + ', ₹' + product.price + ") can't be added yet. The CampusStore cart is coming soon!");
   }
 
-  // Case 1: the id does not match any category, so show a "not found" view.
-  if (!category) {
+  if (loading || error || !category) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
         <Stack.Screen options={{ title: 'Category' }} />
         <View style={styles.notFound}>
-          <Text style={styles.notFoundIcon}>🧭</Text>
-          <Text style={styles.notFoundTitle}>Category not found</Text>
-          <Text style={styles.notFoundText}>
-            There is no CampusStore category with the ID &quot;{id ?? ''}&quot;. It may have
-            been renamed or removed.
-          </Text>
-          <Pressable
-            onPress={() => router.back()}
-            accessibilityRole="button"
-            accessibilityLabel="Back to Home"
+          {loading ? <CatalogueState title="Loading shelf" loading />
+            : error ? <CatalogueState title="Cannot load shelf" message={error} onRetry={() => {
+              setCatalogue({ routeId: id, loading: true, category: null, products: [], error: null });
+              setAttempt((value) => value + 1);
+            }} />
+            : <CatalogueState title="Category not found" message={'There is no CampusStore category with the ID "' + id + '". It may have been removed.'} />}
+          <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/index')}
+            accessibilityRole="button" accessibilityLabel="Back to Home"
             style={({ pressed }) => [styles.homeButton, pressed && styles.homeButtonPressed]}>
             <Text style={styles.homeButtonText}>Back to Home</Text>
           </Pressable>
@@ -49,35 +104,27 @@ export default function CategoryScreen() {
     );
   }
 
-  // Case 2: a real category. FlatList shows its products, or the empty message if there are none.
   return (
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
-      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-
-      <FlatList
-        data={categoryProducts}
-        renderItem={({ item }) => (
-          <View style={styles.cell}>
-            <ProductCard product={item} onAdd={handleAdd} />
-          </View>
-        )}
-        keyExtractor={(item) => item.id}
+      <Stack.Screen options={{ title: category.name }} />
+      <FlatList<Product | null>
+        key={id}
+        data={padGrid(categoryProducts)}
+        renderItem={({ item }) => item ? (
+          <View style={styles.cell}><ProductCard product={item} onAdd={handleAdd} /></View>
+        ) : <View style={styles.cell} accessible={false} importantForAccessibility="no-hide-descendants" />}
+        keyExtractor={(item) => item ? item.id : 'layout-only-empty-cell'}
         numColumns={2}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.hero}>
-            <Image
-              source={{ uri: category.image }}
-              style={styles.heroImage}
-              resizeMode="cover"
-              accessibilityLabel={`${category.name} category image`}
-            />
+            <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover"
+              accessibilityLabel={category.name + ' category image'} />
             <View style={styles.heroText}>
               <Text style={styles.heroTitle}>{category.name}</Text>
               <Text style={styles.heroSubtitle}>
-                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} on
-                this shelf
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} on this shelf
               </Text>
             </View>
           </View>

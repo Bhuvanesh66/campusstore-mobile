@@ -11,6 +11,7 @@
       ]
     }
   },
+  "exclude": ["In-class-feature-implementation"],
   "include": [
     "**/*.ts",
     "**/*.tsx",
