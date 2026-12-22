@@ -1,0 +1,56 @@
+{
+  "checked_at": "2026-12-22T05:18:42.794Z",
+  "project_url": "https://ylvltrwrskrrsvujxxpr.supabase.co",
+  "checks": [
+    {
+      "name": "public categories",
+      "status": 200,
+      "count": 7
+    },
+    {
+      "name": "public products and valid category references",
+      "status": 200,
+      "count": 15
+    },
+    {
+      "name": "server category filter",
+      "status": 200,
+      "category_id": 1,
+      "count": 3
+    },
+    {
+      "name": "server price filter and ascending sort",
+      "status": 200,
+      "prices": [
+        30,
+        40,
+        50,
+        60,
+        75,
+        89,
+        90
+      ]
+    },
+    {
+      "name": "valid empty category",
+      "status": 200,
+      "category_id": 6
+    },
+    {
+      "name": "unknown numeric category",
+      "status": 200,
+      "count": 0
+    },
+    {
+      "name": "guest write denied",
+      "status": 401,
+      "postgres_code": "42501"
+    },
+    {
+      "name": "price unchanged after denied write",
+      "status": 200,
+      "product_id": 1,
+      "price": 60
+    }
+  ]
+}

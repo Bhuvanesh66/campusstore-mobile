@@ -22,3 +22,16 @@ The Expo web run at a mobile viewport showed six live categories and verified th
 The manual Supabase Table Editor insertion created **Exam Supplies** with generated ID `10`. A category-to-products count query confirmed seven categories and 15 products, including zero products for Exam Supplies. The updated public API read returned seven categories. The guest write still returned HTTP 401 and left the notebook price at ₹60.
 
 The [evidence index](evidence/README.md) links to two images and a separate demo for every milestone.
+
+## Existing project recheck — 22 December 2026
+
+Verified the existing **CampusStore** project (`ylvltrwrskrrsvujxxpr`) in **Bhuvanesh Org**, Mumbai region. The project is `ACTIVE_HEALTHY`; no replacement project was created and the existing catalogue was preserved.
+
+- Seven categories and 15 products: Stationery, Snacks, Study Gear, Bottles and Room Essentials each contain three products; Campus Merch and Exam Supplies are empty.
+- Both catalogue tables have RLS enabled. Both `anon` and `authenticated` have SELECT access and no INSERT, UPDATE or DELETE grants. The only row policies are the two public catalogue SELECT policies.
+- `database/verify.sql` completed without errors, including negative-price, orphan-product, null-name, duplicate-name and referenced-category-deletion checks. Its temporary rows are rolled back; PostgreSQL identity sequences may advance during these tests.
+- Security, performance and health checks all completed with no reported issues.
+- All eight live HTTP assertions passed. The guest PATCH returned 401 / `42501`; product 1 remained ₹60. The [JSON evidence](evidence/live-api-verification.json) contains no keys or request headers. Reproduce with `npm run verify:api`.
+- Lint, TypeScript and all eight catalogue/cart tests passed. Expo SDK 58 production web export completed successfully. The Supabase SDK is pinned to the installed `2.120.1` version in both manifests.
+
+This recheck builds on the existing Assignment 15 commit and retains all Assignment 6–15 tags and their evidence. The cloud browser could not reach the local preview (its localhost endpoint returned 404), so the earlier recorded UI demos remain the UI evidence; no new native Android/iOS run is claimed.

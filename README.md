@@ -4,10 +4,12 @@ CampusStore is an Expo SDK 58 and React Native app for browsing campus supplies.
 
 ## Run the app
 
-1. Create a Supabase development project and enable the Data API for the `public` schema. Run `database/schema.sql`, `database/seed.sql`, then `database/permissions.sql` in that order. The CampusStore project for this submission already has these scripts applied.
+1. Use the existing **CampusStore** development project in **Bhuvanesh Org**, project ID `ylvltrwrskrrsvujxxpr`, URL `https://ylvltrwrskrrsvujxxpr.supabase.co`. Its schema, seed and permissions are already applied. To provision a separate empty development project, enable the Data API for `public` and run `database/schema.sql`, `database/seed.sql`, then `database/permissions.sql` once in that order.
 2. Copy `.env.example` to `.env`. Set `EXPO_PUBLIC_SUPABASE_URL` to the project URL and `EXPO_PUBLIC_SUPABASE_KEY` to its publishable key. Restart Expo after editing these values.
 3. Run `npm ci`, then `npx expo start`. Press **w** for web or open an SDK-compatible Expo client to test on a device.
-4. Run `npm run lint` and `npm run typecheck`.
+4. Run `npm run lint`, `npm run typecheck`, and `npm test` with Node.js 22.18 or newer.
+
+Run `npm run verify:api` with the local `.env` to verify public reads, category and price filters, empty/missing categories, and a denied no-op guest PATCH. It uses only the publishable key and emits credential-free JSON evidence. The [latest verification record](docs/evidence/live-api-verification.json) confirms seven categories and 15 products in this project. `npx expo export --platform web` checks the production web build.
 
 ## Catalogue and permissions
 
